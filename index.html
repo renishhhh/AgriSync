@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgriSync demo</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f1e7;--sf:#fff;--tx:#1f2a1c;--mut:#5d6b58;--ln:#d8d6c6;--ac:#2f6b3a;--acs:#e1eddc;--warn:#b4691a;--bad:#a33a2b;--ok:#2f6b3a;--bar:#6f9a52}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141a12;--sf:#1d251a;--tx:#e8eee3;--mut:#9aa994;--ln:#33402e;--ac:#8cc47a;--acs:#26361f;--warn:#e0a35a;--bad:#e8806f;--ok:#8cc47a;--bar:#6f9a52}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141a12;--sf:#1d251a;--tx:#e8eee3;--mut:#9aa994;--ln:#33402e;--ac:#8cc47a;--acs:#26361f;--warn:#e0a35a;--bad:#e8806f;--ok:#8cc47a;--bar:#6f9a52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Noto Sans Gujarati","Noto Sans",system-ui,sans-serif}
+header{padding:18px 16px 10px;max-width:980px;margin:0 auto}
+h1{font:700 26px/1.1 Georgia,"Noto Serif",serif;margin:0}
+h2{font:700 19px Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin-top:4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+nav{display:flex;gap:4px;max-width:980px;margin:0 auto;padding:0 16px;border-bottom:1px solid var(--ln);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;color:var(--mut);font:600 14px inherit;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ac);border-color:var(--ac)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:12px}
+.wrap{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--acs);border-radius:5px;min-width:80px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--bar)}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:var(--acs);color:var(--ac)}
+.tag.warn{background:#f6e6cf;color:#8a4e0b}.tag.bad{background:#f4d9d3;color:#8a2a1c}.tag.gray{background:var(--ln);color:var(--mut)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.warn{background:#4a3519;color:#e0a35a}:root:not([data-theme="light"]) .tag.bad{background:#4a2520;color:#e8806f}}
+button.b,select,input{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:7px 10px}
+button.b{cursor:pointer;background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:600}
+button.b.o{background:none;color:var(--ac)}button.b.s{padding:4px 8px;font-size:13px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mut)}label input,label select{width:100%;margin-top:3px}
+.note{font-size:13px;color:var(--mut)}.err{color:var(--bad);font-size:13px;margin-top:8px}.okm{color:var(--ok);font-size:13px;margin-top:8px}
+.kpi{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}.kpi b{font:700 22px Georgia,serif;display:block}
+</style></head><body>
+<header>
+<h1>AgriSync</h1>
+<div class="sub" id="sub"></div>
+<div class="bar"><label style="display:flex;gap:6px;align-items:center">Language <select id="lang" style="width:auto"><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="hi">हिन्दी</option></select></label>
+<span class="tag gray">Demo data, not real farmers</span></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const T={en:{sub:"Sample taluka, Gujarat. Individual data stays private; only totals are shared.",t1:"Taluka statistics",t2:"My farm",t3:"Admin (demo)",crop:"Crop",area:"Area (ha)",farmers:"Farmers",cov:"Coverage",sup:"Expected supply (t)",dem:"Demand (t, admin estimate)",gap:"Gap",risk:"Risk"},
+gu:{sub:"નમૂના તાલુકો, ગુજરાત. વ્યક્તિગત માહિતી ખાનગી રહે છે; ફક્ત કુલ આંકડા વહેંચાય છે.",t1:"તાલુકાના આંકડા",t2:"મારું ખેતર",t3:"એડમિન (ડેમો)",crop:"પાક",area:"વિસ્તાર (હે.)",farmers:"ખેડૂતો",cov:"કવરેજ",sup:"અપેક્ષિત ઉત્પાદન (ટન)",dem:"માંગ (ટન)",gap:"તફાવત",risk:"જોખમ"},
+hi:{sub:"नमूना तालुका, गुजरात। व्यक्तिगत जानकारी निजी रहती है; केवल कुल आँकड़े साझा होते हैं।",t1:"तालुका आँकड़े",t2:"मेरा खेत",t3:"एडमिन (डेमो)",crop:"फसल",area:"क्षेत्र (हे.)",farmers:"किसान",cov:"कवरेज",sup:"अपेक्षित उत्पादन (टन)",dem:"माँग (टन)",gap:"अंतर",risk:"जोखिम"}};
+const MIN_FARMERS=5, MIN_COV=0.35, DAY=864e5;
+let lang="en", tab=0, msg={}, now=Date.now();
+const units={vigha:null,acre:0.404686,hectare:1,sqm:0.0001};
+const cfg={vigha:0.16}; // admin-configurable per taluka
+const crops={
+ onion:{n:"Onion",gu:"ડુંગળી",hi:"प्याज",y:25,dem:11000,base:620,f:410,off:1500},
+ wheat:{n:"Wheat",gu:"ઘઉં",hi:"गेहूँ",y:3.5,dem:3600,base:1100,f:780,off:2100},
+ groundnut:{n:"Groundnut",gu:"મગફળી",hi:"मूंगफली",y:2.2,dem:1500,base:800,f:530,off:1800},
+ cotton:{n:"Cotton",gu:"કપાસ",hi:"कपास",y:2,dem:1700,base:900,f:600,off:1700},
+ tomato:{n:"Tomato",gu:"ટામેટા",hi:"टमाटर",y:28,dem:4800,base:180,f:120,off:450},
+ castor:{n:"Castor",gu:"એરંડા",hi:"अरंडी",y:2.5,dem:60,base:12,f:3,off:300}};
+const parcels=[{id:1,village:"Village A",survey:"123/2",ha:6,st:"Verified"},{id:2,village:"Village A",survey:"88/1",ha:2,st:"Pending"}];
+let seq=3;
+const entries=[
+ {id:1,parcel:1,crop:"onion",ha:0.8,orig:"5 vigha",season:"Rabi",sow:"2026-11-10",cond:"Growing",st:"active"},
+ {id:2,parcel:1,crop:"wheat",ha:1.28,orig:"8 vigha",season:"Rabi",sow:"2026-11-15",cond:"Growing",st:"active"}];
+const dels=[]; // {id,entry,reason,st,sched,req}
+const t=k=>T[lang][k]||T.en[k], cn=c=>crops[c][lang]||crops[c].n, fmt=n=>n.toLocaleString("en-IN",{maximumFractionDigits:1});
+const toHa=(v,u)=>u==="vigha"?v*cfg.vigha:v*units[u];
+const used=e=>e.st==="active"; // failed/deletion-requested entries leave supply immediately
+function stats(){return Object.keys(crops).map(id=>{const c=crops[id],mine=entries.filter(e=>used(e)&&e.crop===id);
+ const area=c.base+mine.reduce((s,e)=>s+e.ha,0),f=c.f+(mine.length?1:0),sup=area*c.y,cov=area/c.off,gap=sup-c.dem;
+ const hid=f<MIN_FARMERS;let risk="Insufficient coverage",cls="gray";
+ if(!hid&&cov>=MIN_COV){const r=gap/c.dem;[risk,cls]=r<0?["Undersupply","warn"]:r<=.1?["Low","ok"]:r<=.3?["Moderate","warn"]:r<=.6?["High","bad"]:["Critical","bad"]}
+ return{id,area,f,sup,cov,gap,hid,risk,cls,dem:c.dem}})}
+function statsView(){const s=stats(),tot=s.filter(x=>!x.hid).reduce((a,x)=>a+x.area,0);
+ return `<div class="card"><h2>${t("t1")}</h2><div class="note">Totals only. Crops grown by fewer than ${MIN_FARMERS} farmers are hidden to protect privacy. Risk is shown only when coverage is at least ${MIN_COV*100}%.</div>
+ <div class="wrap"><table><tr><th>${t("crop")}<th class="num">${t("area")}<th class="num">${t("farmers")}<th>${t("cov")}<th class="num">${t("sup")}<th class="num">${t("dem")}<th class="num">${t("gap")}<th>${t("risk")}</tr>`+
+ s.map(x=>x.hid?`<tr><td>${cn(x.id)}<td colspan="7" class="note">Hidden: fewer than ${MIN_FARMERS} farmers (privacy threshold)</tr>`:
+ `<tr><td>${cn(x.id)}<td class="num">${fmt(x.area)}<td class="num">${fmt(x.f)}<td><div class="meter" title="${Math.round(x.cov*100)}% of official cropped area"><i style="width:${Math.min(100,x.cov*100)}%"></i></div><span class="note">${Math.round(x.cov*100)}%</span>
+ <td class="num">${fmt(x.sup)}<td class="num">${fmt(x.dem)}<td class="num">${x.cov>=MIN_COV?(x.gap>0?"+":"")+fmt(x.gap):"–"}<td><span class="tag ${x.cls}">${x.risk}</span></tr>`).join("")+
+ `</table></div><div class="note" style="margin-top:8px">Supply = area × average yield. Demand is an admin-entered estimate, not a forecast. Numbers are illustrative.</div></div>
+ <div class="card"><h2>Crop area share</h2>`+s.filter(x=>!x.hid).map(x=>`<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><span style="width:90px">${cn(x.id)}</span><div class="meter" style="flex:1;height:14px"><i style="width:${x.area/Math.max(...s.filter(y=>!y.hid).map(y=>y.area))*100}%"></i></div><span class="note" style="width:60px;text-align:right">${fmt(x.area)} ha</span></div>`).join("")+`<div class="note">Map view (Leaflet + PostGIS, village level) comes in the next build.</div></div>`}
+function farmView(){const my=entries.filter(e=>e.st!=="deleted"),tot=entries.filter(used).reduce((a,e)=>a+e.ha,0);
+ return `<div class="card"><h2>${t("t2")}</h2><div class="note">Only you can see this section. Other farmers never see your survey numbers or crops.</div>
+ <div class="kpi" style="margin-top:10px"><div><b>${fmt(parcels.reduce((a,p)=>a+p.ha,0))} ha</b>Registered land</div><div><b>${fmt(tot)} ha</b>Active cultivated area</div></div>
+ <div class="wrap"><table><tr><th>Village<th>Survey no.<th class="num">Area (ha)<th>Verification</tr>${parcels.map(p=>`<tr><td>${p.village}<td>${p.survey}<td class="num">${p.ha}<td><span class="tag ${p.st==="Verified"?"":"warn"}">${p.st}</span></tr>`).join("")}</table></div></div>
+ <div class="card"><h2>My crops</h2><div class="wrap"><table><tr><th>Crop<th>Entered<th class="num">Hectares<th>Season<th>Condition<th>Status<th></tr>`+
+ my.map(e=>{const d=dels.find(x=>x.entry===e.id);return `<tr><td>${cn(e.crop)}<td>${e.orig}<td class="num">${fmt(e.ha)}<td>${e.season}<td>${e.cond}<td>${d?`<span class="tag warn">Deletion: ${d.st}${d.sched?" ("+Math.max(0,Math.ceil((d.sched-now)/DAY))+" days left)":""}</span>`:`<span class="tag">Counted in supply</span>`}<td>${!d&&used(e)?`<button class="b o s" data-act="fail" data-id="${e.id}">Report failure</button> <button class="b o s" data-act="del" data-id="${e.id}">Request deletion</button>`:""}</tr>`}).join("")+
+ `</table></div>${msg.del?`<div class="okm">${msg.del}</div>`:""}</div>
+ <div class="card"><h2>Add a crop</h2><div class="grid">
+ <label>Land parcel<select id="f-p">${parcels.map(p=>`<option value="${p.id}">${p.village} ${p.survey} (${p.ha} ha)</option>`).join("")}</select></label>
+ <label>Crop<select id="f-c">${Object.keys(crops).map(c=>`<option value="${c}">${cn(c)}</option>`).join("")}</select></label>
+ <label>Area<input id="f-a" type="number" min="0" step="0.1" value="2"></label>
+ <label>Unit<select id="f-u"><option value="vigha">Vigha (${cfg.vigha} ha)</option><option>acre</option><option>hectare</option><option value="sqm">Square metre</option></select></label>
+ <label>Season<select id="f-s"><option>Rabi</option><option>Kharif</option><option>Zaid</option></select></label>
+ <label>Sowing date<input id="f-d" type="date" value="2026-12-01"></label></div>
+ <div style="margin-top:10px"><button class="b" data-act="add">Save crop</button></div>${msg.add?`<div class="${msg.ok?"okm":"err"}">${msg.add}</div>`:""}
+ <div class="note" style="margin-top:8px">Rules checked: no duplicate crop on the same parcel and season, and total crop area cannot exceed parcel area. Everything is stored in hectares.</div></div>`}
+function adminView(){const q=dels.filter(d=>d.st!=="Deleted"&&d.st!=="Rejected");
+ return `<div class="card"><h2>Taluka settings</h2><div class="grid"><label>Vigha to hectare<input id="a-v" type="number" step="0.01" value="${cfg.vigha}"></label>
+ <div style="align-self:end"><button class="b" data-act="cfg">Save conversion</button></div></div>
+ <div class="note" style="margin-top:6px">A vigha varies by region, so each taluka sets its own value.</div></div>
+ <div class="card"><h2>Yield and demand assumptions</h2><div class="wrap"><table><tr><th>Crop<th>Yield (t/ha)<th>Demand (t)</tr>${Object.keys(crops).map(c=>`<tr><td>${cn(c)}<td><input data-y="${c}" type="number" step="0.1" value="${crops[c].y}" style="width:90px"><td><input data-d="${c}" type="number" value="${crops[c].dem}" style="width:110px"></tr>`).join("")}</table></div>
+ <div style="margin-top:8px"><button class="b" data-act="assume">Update assumptions</button></div></div>
+ <div class="card"><h2>Deletion queue</h2>${q.length?`<table><tr><th>Crop<th>Reason<th>Status<th></tr>${q.map(d=>{const e=entries.find(x=>x.id===d.entry);return `<tr><td>${cn(e.crop)} (${fmt(e.ha)} ha)<td>${d.reason}<td><span class="tag warn">${d.st}</span>${d.sched?` <span class="note">deletes in ${Math.max(0,Math.ceil((d.sched-now)/DAY))} days</span>`:""}<td>${d.st==="Requested"||d.st==="Under review"?`<button class="b s" data-act="appr" data-id="${d.id}">Approve</button> <button class="b o s" data-act="rej" data-id="${d.id}">Reject</button>`:`<button class="b o s" data-act="skip" data-id="${d.id}">Simulate 15 days passing</button>`}</tr>`}).join("")}</table>`:`<div class="note">No open requests. Use “Report failure” or “Request deletion” in My farm to create one.</div>`}</div>`}
+function render(){document.getElementById("sub").textContent=t("sub");
+ document.getElementById("nav").innerHTML=[t("t1"),t("t2"),t("t3")].map((x,i)=>`<button class="${i===tab?"on":""}" data-tab="${i}">${x}</button>`).join("");
+ document.getElementById("main").innerHTML=[statsView,farmView,adminView][tab]()}
+function request(id,reason,fail){const e=entries.find(x=>x.id==id);dels.push({id:seq++,entry:e.id,reason,st:"Requested"});if(fail){e.cond="Completely failed"}
+ e.st="pending-delete";msg.del=`Request sent. This crop is already excluded from taluka supply. The admin reviews it, then it is deleted 15 days after approval.`}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],[data-tab]");if(!b)return;
+ if(b.dataset.tab){tab=+b.dataset.tab;msg={};return render()}
+ const a=b.dataset.act,id=+b.dataset.id,$=i=>document.getElementById(i);
+ if(a==="fail")request(id,"Crop failure",true);
+ if(a==="del")request(id,"Entered by mistake",false);
+ if(a==="add"){const v=parseFloat($("f-a").value),u=$("f-u").value,p=+$("f-p").value,c=$("f-c").value,s=$("f-s").value,pc=parcels.find(x=>x.id===p);msg={};
+  const ha=toHa(v,u),inP=entries.filter(e=>used(e)&&e.parcel===p).reduce((x,e)=>x+e.ha,0);
+  if(!(v>0))msg.add="Enter an area greater than zero.";
+  else if(entries.some(e=>used(e)&&e.parcel===p&&e.crop===c&&e.season===s))msg.add=`${cn(c)} is already registered on this parcel for ${s}. Edit that entry instead.`;
+  else if(inP+ha>pc.ha+1e-9)msg.add=`Not enough land. Parcel has ${fmt(pc.ha-inP)} ha free but you entered ${fmt(ha)} ha.`;
+  else{entries.push({id:seq++,parcel:p,crop:c,ha,orig:`${v} ${u}`,season:s,sow:$("f-d").value,cond:"Newly planted",st:"active"});msg.add=`Saved ${fmt(ha)} ha of ${cn(c)}. Check the Taluka statistics tab to see the total change.`;msg.ok=1}}
+ if(a==="cfg"){const v=parseFloat($("a-v").value);if(v>0){cfg.vigha=v;entries.forEach(e=>{if(e.orig.endsWith("vigha"))e.ha=parseFloat(e.orig)*v})}}
+ if(a==="assume"){document.querySelectorAll("[data-y]").forEach(i=>crops[i.dataset.y].y=+i.value||crops[i.dataset.y].y);document.querySelectorAll("[data-d]").forEach(i=>crops[i.dataset.d].dem=+i.value||crops[i.dataset.d].dem)}
+ if(a==="appr"){const d=dels.find(x=>x.id===id);d.st="Scheduled for deletion";d.sched=now+15*DAY}
+ if(a==="rej"){const d=dels.find(x=>x.id===id),e=entries.find(x=>x.id===d.entry);d.st="Rejected";if(e.cond!=="Completely failed")e.st="active"}
+ if(a==="skip"){const d=dels.find(x=>x.id===id),e=entries.find(x=>x.id===d.entry);d.st="Deleted";e.st="deleted";msg.del="Entry permanently deleted, including linked photos."}
+ render()});
+document.getElementById("lang").addEventListener("change",e=>{lang=e.target.value;render()});
+render();
+</script></body></html>

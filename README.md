@@ -2,7 +2,6 @@
 
 Agricultural demand and supply intelligence for farmers. Individual data stays private; only aggregated taluka statistics are shared.
 
-**Live demo:** https://YOUR-USERNAME.github.io/agrisync/
 
 ## What the demo shows
 - Taluka crop statistics with expected supply, demand, gap and risk
